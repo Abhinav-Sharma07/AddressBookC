@@ -1,0 +1,116 @@
+@model AddressBook.Models.Contact
+
+<div class="container mt-4">
+    <h2>Add Contact</h2>
+
+    <form id="createForm" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FatherName" class="form-label"></label>
+            <input asp-for="FatherName" class="form-control" />
+            <span asp-validation-for="FatherName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FatherMobile" class="form-label"></label>
+            <input asp-for="FatherMobile" class="form-control" />
+            <span asp-validation-for="FatherMobile" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FatherEmail" class="form-label"></label>
+            <input asp-for="FatherEmail" class="form-control" />
+            <span asp-validation-for="FatherEmail" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MotherName" class="form-label"></label>
+            <input asp-for="MotherName" class="form-control" />
+            <span asp-validation-for="MotherName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MotherMobile" class="form-label"></label>
+            <input asp-for="MotherMobile" class="form-control" />
+            <span asp-validation-for="MotherMobile" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MotherEmail" class="form-label"></label>
+            <input asp-for="MotherEmail" class="form-control" />
+            <span asp-validation-for="MotherEmail" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+
+        <button type="button" id="btnSave" class="btn btn-success">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+
+            $("#btnSave").click(function () {
+
+                var form = $("#createForm");
+                var token = $('input[name="__RequestVerificationToken"]', form).val();
+
+                $.ajax({
+                    url: "/Contacts/Create",
+                    type: "POST",
+                    data: form.serialize(),
+                    headers: { 'RequestVerificationToken': token },
+                    success: function (result) {
+                        if (result.success) {
+                            window.location.href = "/Contacts/Index";
+                        } else {
+                            // Clear previous errors
+                            $(".text-danger").text("");
+
+                            if (result.errors) {
+                                $.each(result.errors, function (i, msg) {
+                                    // Show error in first available span
+                                    $(".text-danger").eq(i).text(msg);
+                                });
+                            } else {
+                                alert("Failed to save contact");
+                            }
+                        }
+                    },
+                    error: function () {
+                        alert("Something went wrong. Please try again.");
+                    }
+                });
+
+            });
+
+        });
+    </script>
+}

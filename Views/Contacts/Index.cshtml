@@ -1,0 +1,224 @@
+@{
+    ViewData["Title"] = "Home";
+    Layout = "_Layout";
+}
+
+<div class="search-import-container d-flex justify-content-center gap-2 mb-4 flex-wrap">
+    <input type="text" class="form-control w-50" id="searchInput" placeholder="Search by Name, Father, Mother, or Mobile">
+
+    <!-- Add New Entry Button -->
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="bi bi-plus-lg"></i> Add
+    </button>
+
+    <!-- Import Button -->
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#importModal">
+        <i class="bi bi-upload"></i> Import
+    </button>
+</div>
+
+<div class="table-container">
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Father Name</th>
+                <th>Father Mobile</th>
+                <th>Father Email</th>
+                <th>Mother Name</th>
+                <th>Mother Mobile</th>
+                <th>Mother Email</th>
+                <th>Address</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="contactsTable">
+            @foreach (var item in Model)
+            {
+                <tr data-id="@item.Id">
+                    <td>@item.Name</td>
+                    <td>@item.FatherName</td>
+                    <td>@item.FatherMobile</td>
+                    <td>@item.FatherEmail</td>
+                    <td>@item.MotherName</td>
+                    <td>@item.MotherMobile</td>
+                    <td>@item.MotherEmail</td>
+                    <td>@item.Address</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm delete-btn" data-id="@item.Id">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Add New Entry Modal -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addModalLabel"><i class="bi bi-plus-lg"></i> Add New Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addContactForm">
+                    @Html.AntiForgeryToken()
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" name="Name" required>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Father Name</label>
+                            <input type="text" class="form-control" id="fatherName" name="FatherName">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Father Mobile</label>
+                            <input type="text" class="form-control" id="fatherMobile" name="FatherMobile">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Father Email</label>
+                            <input type="email" class="form-control" id="fatherEmail" name="FatherEmail">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Mother Name</label>
+                            <input type="text" class="form-control" id="motherName" name="MotherName">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Mother Mobile</label>
+                            <input type="text" class="form-control" id="motherMobile" name="MotherMobile">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">Mother Email</label>
+                            <input type="email" class="form-control" id="motherEmail" name="MotherEmail">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" id="address" name="Address">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="importModalLabel"><i class="bi bi-upload"></i> Import Data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body d-flex flex-column gap-3">
+                <a href="/Contacts/DownloadNewTemplate" class="btn btn-success w-100" download>
+                    <i class="bi bi-file-earmark-arrow-down"></i> Download Template for New Data
+                </a>
+                <a href="/Contacts/DownloadUpdateTemplate" class="btn btn-warning w-100" download>
+                    <i class="bi bi-file-earmark-arrow-up"></i> Download Template to Update Existing Data
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ===== Live Search =====
+        document.getElementById("searchInput").addEventListener("keyup", function () {
+            const filter = this.value.toLowerCase();
+            document.querySelectorAll("#contactsTable tr").forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(filter) ? "" : "none";
+            });
+        });
+
+        // ===== Save Contact via AJAX =====
+        document.getElementById("addContactForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const formData = new FormData(form);
+
+            try {
+                const res = await fetch("/Contacts/Create", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await res.json();
+
+                if (result.success) {
+                    // Hide modal
+                    const addModalEl = document.getElementById("addModal");
+                    const modalInstance = bootstrap.Modal.getInstance(addModalEl) || new bootstrap.Modal(addModalEl);
+                    modalInstance.hide();
+
+                    // Append new row to table
+                    const contact = result.contact;
+                    const tbody = document.getElementById("contactsTable");
+
+                    const tr = document.createElement("tr");
+                    tr.setAttribute("data-id", contact.Id);
+                    tr.innerHTML = `
+                        <td>${contact.Name}</td>
+                        <td>${contact.FatherName}</td>
+                        <td>${contact.FatherMobile}</td>
+                        <td>${contact.FatherEmail}</td>
+                        <td>${contact.MotherName}</td>
+                        <td>${contact.MotherMobile}</td>
+                        <td>${contact.MotherEmail}</td>
+                        <td>${contact.Address}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm delete-btn" data-id="${contact.Id}">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    form.reset();
+                } else {
+                    alert(result.errors ? result.errors.join("\n") : "Failed to save contact.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("An error occurred while saving the contact.");
+            }
+        });
+
+        // ===== Delete Contact via AJAX =====
+        document.getElementById("contactsTable").addEventListener("click", async function (e) {
+            if (e.target.classList.contains("delete-btn")) {
+                const id = e.target.getAttribute("data-id");
+                if (!confirm("Are you sure you want to delete this contact?")) return;
+
+                try {
+                    const res = await fetch(`/Contacts/Delete/${id}`, {
+                        method: "POST",
+                        headers: {
+                            "RequestVerificationToken": document.querySelector("input[name='__RequestVerificationToken']").value
+                        }
+                    });
+
+                    const result = await res.json();
+                    if (result.success) {
+                        const row = e.target.closest("tr");
+                        row.remove();
+                    } else {
+                        alert("Failed to delete contact.");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("An error occurred while deleting the contact.");
+                }
+            }
+        });
+    </script>
+}

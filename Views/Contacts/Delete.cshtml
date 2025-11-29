@@ -1,0 +1,15 @@
+@model AddressBook.Models.Contact
+@{
+    ViewData["Title"] = "Delete Contact";
+}
+<h2>Delete Contact</h2>
+
+<div>
+    <h4>Are you sure to delete <strong>@Model.Name</strong>?</h4>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
